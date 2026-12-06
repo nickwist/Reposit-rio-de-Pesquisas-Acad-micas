@@ -13,7 +13,7 @@ class UniversidadeRepositorio:
         self.conn = conn
 
     def listar(self):
-        sql = carregar_sql("Universidade_listar.sql")
+        sql = carregar_sql("universidade_listar.sql")
 
         with self.conn.cursor(row_factory=dict_row) as cursor:
             cursor.execute(sql)

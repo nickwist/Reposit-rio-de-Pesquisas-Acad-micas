@@ -5,16 +5,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 from psycopg.conninfo import make_conninfo
 
-
 @dataclass(frozen=True)
 class Config:
     conninfo: str
     pool_max: int = 10
     prepare_threshold: int | None = 5
 
-
 def carregar() -> Config:
-    load_dotenv(Path.cwd() / ".env", override=False)
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env", override = False)
 
     obrigatorias = ("PGHOST", "PGDATABASE", "PGUSER")
     faltando = [v for v in obrigatorias if not os.getenv(v)]
