@@ -1,6 +1,7 @@
 from pathlib import Path
 from psycopg import Connection
 from psycopg.rows import dict_row
+from psycopg.errors import ForeignKeyViolation
 
 PASTA_CONSULTAS = Path(__file__).resolve().parents[1] / "consultas"
 
@@ -51,7 +52,11 @@ class UniversidadeRepositorio:
         sql = carregar_sql("universidade_remover.sql")
 
         with self.conn.cursor(row_factory=dict_row) as cursor:
-            cursor.execute(sql, {"id_universidade": id_universidade})
+            try:
+                cursor.execute(sql, {"id_universidade": id_universidade})
+            except ForeignKeyViolation:
+                raise ValueError("Não é possível remover a universidade: existem pesquisas vinculadas.") from None
+
             return cursor.fetchone()
 
     

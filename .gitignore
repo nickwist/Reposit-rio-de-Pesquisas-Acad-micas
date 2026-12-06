@@ -1,0 +1,10 @@
+# python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ambiente virtual
+.venv/
+
+# arquivos de configuração local
+.env
