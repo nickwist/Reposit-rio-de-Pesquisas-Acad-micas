@@ -1,0 +1,4 @@
+SELECT
+    EXISTS (SELECT 1 FROM Universidade)
+    OR EXISTS (SELECT 1 FROM PalavraChave)
+    OR EXISTS (SELECT 1 FROM Pesquisa);

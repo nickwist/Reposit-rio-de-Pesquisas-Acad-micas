@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS public.controle_povoamento (
+    arquivo VARCHAR(100) PRIMARY KEY,
+    executado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

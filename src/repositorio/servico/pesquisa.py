@@ -73,10 +73,7 @@ class PesquisaServico:
     def remover(self, id_pesquisa: int) -> None:
         try:
             with self.conn.transaction():
-                possui_analise = self.conn.execute(
-                    "SELECT 1 FROM Analisa WHERE id_pesquisa = %s",
-                    (id_pesquisa,),
-                ).fetchone()
+                possui_analise = self.repo.possui_analise(id_pesquisa)
 
                 if possui_analise:
                     raise ReferenciaInvalida(

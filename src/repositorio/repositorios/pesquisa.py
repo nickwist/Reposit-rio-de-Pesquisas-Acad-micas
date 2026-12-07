@@ -1,6 +1,6 @@
 from typing import Any
 
-from psycopg import Connection, sql
+from psycopg import Connection
 from psycopg.rows import class_row
 
 from repositorio.consultas import sql_de
@@ -84,78 +84,41 @@ class PesquisaRepositorio:
         limite: int = 20,
         offset: int = 0,
     ) -> list[CatalogoPesquisa]:
-        condicoes: list[sql.SQL] = []
-        params: dict[str, Any] = {
+        params = {
+            "titulo": f"%{_escapar_like(titulo)}%" if titulo else None,
+            "categoria": categoria,
+            "status": status_submissao,
+            "univ": f"%{_escapar_like(universidade)}%" if universidade else None,
             "lim": max(1, min(limite, 100)),
             "off": max(0, offset),
         }
 
-        if titulo:
-            condicoes.append(sql.SQL("titulo ILIKE %(titulo)s ESCAPE '\\'"))
-            params["titulo"] = f"%{_escapar_like(titulo)}%"
-        if categoria:
-            condicoes.append(sql.SQL("categoria = %(categoria)s"))
-            params["categoria"] = categoria
-        if status_submissao:
-            condicoes.append(sql.SQL("status_submissao = %(status)s"))
-            params["status"] = status_submissao
-        if universidade:
-            condicoes.append(sql.SQL("universidade ILIKE %(univ)s ESCAPE '\\'"))
-            params["univ"] = f"%{_escapar_like(universidade)}%"
-
-        where = sql.SQL(" AND ").join(condicoes) if condicoes else sql.SQL("TRUE")
-        query = sql.SQL(
-            """
-            SELECT
-                id_pesquisa,
-                titulo,
-                categoria::TEXT AS categoria,
-                ano_publicacao,
-                orientador,
-                resumo,
-                status_submissao::TEXT AS status_submissao,
-                universidade,
-                autores,
-                areas,
-                palavras_chave
-            FROM vw_catalogo_pesquisas
-            WHERE {}
-            ORDER BY ano_publicacao DESC, id_pesquisa ASC
-            LIMIT %(lim)s OFFSET %(off)s
-            """
-        ).format(where)
-
         with self.conn.cursor(row_factory=self._rf_catalogo) as cur:
-            cur.execute(query, params)
+            cur.execute(sql_de("pesquisa_listar_catalogo"), params)
             return cur.fetchall()
 
     def atualizar(self, id_pesquisa: int, **mudancas: Any) -> Pesquisa | None:
         if not mudancas or not mudancas.keys() <= EDITAVEIS:
             raise DadosInvalidos("Nenhum campo válido informado para atualização.")
 
-        sets = sql.SQL(", ").join(
-            sql.SQL("{} = {}").format(sql.Identifier(col), sql.Placeholder(col))
-            for col in mudancas
-        )
-        query = sql.SQL(
-            """
-            UPDATE Pesquisa
-            SET {}
-            WHERE id_pesquisa = %(id_pesquisa)s
-            RETURNING
-                id_pesquisa,
-                titulo,
-                ano_publicacao,
-                orientador,
-                resumo,
-                categoria::TEXT AS categoria,
-                status_submissao::TEXT AS status_submissao,
-                id_universidade
-            """
-        ).format(sets)
+        params = {
+            "id_pesquisa": id_pesquisa,
+            "atualizar_titulo": "titulo" in mudancas,
+            "atualizar_ano_publicacao": "ano_publicacao" in mudancas,
+            "atualizar_orientador": "orientador" in mudancas,
+            "atualizar_resumo": "resumo" in mudancas,
+            "atualizar_categoria": "categoria" in mudancas,
+            "atualizar_id_universidade": "id_universidade" in mudancas,
+            "titulo": mudancas.get("titulo"),
+            "ano_publicacao": mudancas.get("ano_publicacao"),
+            "orientador": mudancas.get("orientador"),
+            "resumo": mudancas.get("resumo"),
+            "categoria": mudancas.get("categoria"),
+            "id_universidade": mudancas.get("id_universidade"),
+        }
 
         with self.conn.cursor(row_factory=self._rf_pesquisa) as cur:
-            cur.execute(query, {**mudancas, "id_pesquisa": id_pesquisa})
+            cur.execute(sql_de("pesquisa_atualizar"), params)
             return cur.fetchone()
 
     def possui_analise(self, id_pesquisa: int) -> bool:

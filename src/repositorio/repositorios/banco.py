@@ -10,11 +10,13 @@ from repositorio.servico.palavra_chave import PalavraChaveServico
 from repositorio.servico.pesquisa import PesquisaServico
 from repositorio.servico.relatorios import RelatoriosServico
 from repositorio.servico.universidade import UniversidadeServico
+from repositorio.servico.banco import BancoServico
 
 
 @dataclass(frozen=True)
 class SessaoBanco:
     conn: Connection
+    banco: BancoServico
     universidades: UniversidadeServico
     palavras_chave: PalavraChaveServico
     relatorios: RelatoriosServico
@@ -40,6 +42,7 @@ class BancoDados:
     def _montar_sessao(self, conn: Connection) -> SessaoBanco:
         return SessaoBanco(
             conn=conn,
+            banco=BancoServico(conn),
             universidades=UniversidadeServico(conn),
             palavras_chave=PalavraChaveServico(conn),
             relatorios=RelatoriosServico(conn),
