@@ -1,6 +1,4 @@
-
 from repositorio.repositorios.universidade import UniversidadeRepositorio
-
 
 class UniversidadeServico:
     def __init__(self, conn):
