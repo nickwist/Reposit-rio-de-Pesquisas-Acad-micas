@@ -1,0 +1,17 @@
+Membros da Equipe:
+- Jean Nickolas
+- Jenifer Carolina
+
+Divisão de Tarefas:
+- Jean Nickolas: 
+  - Implementação dos CRUDs de Universidade e Palavras-chave.
+  - Desenvolvimento dos relatórios do sistema.
+  - Implementação da interface de linha de comando (CLI com argparse).
+  - Tratamento de erros do banco de dados e operações transacionais.
+  - Configuração do Docker (Dockerfile, compose.yaml e .dockerignore).
+
+- Jenifer Carolina: 
+  - Implementação do CRUD de Pesquisa e respetivos vínculos.
+  - Validação de dados de entrada com Pydantic.
+  - Desenvolvimento da API web com FastAPI.
+  - Escrita e execução dos testes automatizados com pytest.
