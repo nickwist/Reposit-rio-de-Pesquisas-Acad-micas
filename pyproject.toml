@@ -29,3 +29,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+python_files = ["teste_*.py", "test_*.py"]
+testpaths = ["tests"]
