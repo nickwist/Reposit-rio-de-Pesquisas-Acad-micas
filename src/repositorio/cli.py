@@ -1,5 +1,6 @@
 import argparse
 
+from pathlib import Path
 from repositorio.repositorios.banco import BancoDados
 
 def exibir_resultado(resultado):
@@ -81,10 +82,98 @@ def criar_parser():
     comandos_relatorio.add_parser("universidades")
     comandos_relatorio.add_parser("categorias")
 
+    # Banco de dados
+    banco = grupos.add_parser("banco")
+    comandos_banco = banco.add_subparsers(
+        dest="acao", required=True
+    )
+
+    comandos_banco.add_parser("criar-esquema")
+    comandos_banco.add_parser("povoar")
+
     return parser
 
 
+
 def executar(args):
+
+    
+    if args.grupo == "banco":
+
+        if args.acao == "criar-esquema":
+            caminho = (
+                Path(__file__).resolve().parent
+                / "sql"
+                / "esquema.sql"
+            )
+
+            esquema = caminho.read_text(encoding="utf-8")
+
+            with BancoDados() as banco:
+                with banco.transacao() as sessao:
+                    sessao.conn.execute(esquema)
+
+            print("Esquema criado com sucesso.")
+            return
+
+        elif args.acao == "povoar":
+            caminho = (
+                Path(__file__).resolve().parent
+                / "sql"
+                / "dados.sql"
+            )
+
+            dados = caminho.read_text(encoding="utf-8")
+
+            with BancoDados() as banco:
+                with banco.transacao() as sessao:
+
+                    sessao.conn.execute("""
+                        CREATE TABLE IF NOT EXISTS
+                        public.controle_povoamento (
+                            arquivo VARCHAR(100) PRIMARY KEY,
+                            executado_em TIMESTAMP
+                                NOT NULL DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """)
+
+                    executado = sessao.conn.execute(
+                        """
+                        SELECT 1
+                        FROM public.controle_povoamento
+                        WHERE arquivo = 'dados.sql'
+                        """
+                    ).fetchone()
+
+                    if executado:
+                        print("O povoamento já foi realizado.")
+                        return
+
+                    possui_dados = sessao.conn.execute("""
+                        SELECT
+                            EXISTS (SELECT 1 FROM universidade)
+                            OR EXISTS (SELECT 1 FROM area)
+                            OR EXISTS (SELECT 1 FROM palavra_chave)
+                            OR EXISTS (SELECT 1 FROM usuario)
+                    """).fetchone()[0]
+
+                    if possui_dados:
+                        raise ValueError(
+                            "O banco já possui dados, mas o "
+                            "povoamento ainda não foi registrado. "
+                            "Execução cancelada para evitar duplicações."
+                        )
+
+                    sessao.conn.execute(dados)
+
+                    sessao.conn.execute("""
+                        INSERT INTO public.controle_povoamento (arquivo)
+                        VALUES ('dados.sql')
+                    """)
+
+            print("Povoamento realizado com sucesso.")
+            return
+
     with BancoDados() as banco:
         with banco.sessao() as sessao:
 
@@ -138,7 +227,7 @@ def executar(args):
                 else:
                     resultado = repositorio.pesquisas_por_categoria()
 
-            exibir_resultado(resultado)
+        exibir_resultado(resultado)
 
 
 def main():

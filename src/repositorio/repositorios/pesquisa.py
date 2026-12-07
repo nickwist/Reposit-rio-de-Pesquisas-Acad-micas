@@ -158,6 +158,14 @@ class PesquisaRepositorio:
             cur.execute(query, {**mudancas, "id_pesquisa": id_pesquisa})
             return cur.fetchone()
 
+    def possui_analise(self, id_pesquisa: int) -> bool:
+        linha = self.conn.execute(
+            sql_de("pesquisa_possui_analise"),
+            {"id_pesquisa": id_pesquisa},
+        ).fetchone()
+
+        return linha is not None
+
     def remover(self, id_pesquisa: int) -> bool:
         linha = self.conn.execute(
             sql_de("pesquisa_remover"),

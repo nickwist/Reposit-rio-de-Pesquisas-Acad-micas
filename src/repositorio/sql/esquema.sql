@@ -189,8 +189,21 @@ GROUP BY
 -- REQUISITO e) Usuários e Controle de Acesso (DCL)
 -- =====================================================================
 
-CREATE ROLE usuario_admin WITH LOGIN PASSWORD 'SenhaAdmin123';
-CREATE ROLE usuario_leitor WITH LOGIN PASSWORD 'SenhaLeitor123';
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_roles WHERE rolname = 'usuario_admin'
+    ) THEN
+        CREATE ROLE usuario_admin WITH LOGIN PASSWORD 'SenhaAdmin123';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_roles WHERE rolname = 'usuario_leitor'
+    ) THEN
+        CREATE ROLE usuario_leitor WITH LOGIN PASSWORD 'SenhaLeitor123';
+    END IF;
+END
+$$;
 
 GRANT CONNECT ON DATABASE repositorio_academico TO usuario_admin;
 GRANT CONNECT ON DATABASE repositorio_academico TO usuario_leitor;
