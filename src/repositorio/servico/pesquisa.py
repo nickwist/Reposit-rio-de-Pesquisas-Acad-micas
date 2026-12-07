@@ -8,7 +8,7 @@ from repositorio.dto import (
     PesquisaAlteracao,
     PesquisaNova,
 )
-from repositorio.erros import NaoEncontrado, RegraViolada, traduzir
+from repositorio.erros import NaoEncontrado, ReferenciaInvalida, RegraViolada, traduzir
 from repositorio.repositorios.pesquisa import PesquisaRepositorio
 
 
@@ -73,9 +73,20 @@ class PesquisaServico:
     def remover(self, id_pesquisa: int) -> None:
         try:
             with self.conn.transaction():
+                possui_analise = self.conn.execute(
+                    "SELECT 1 FROM Analisa WHERE id_pesquisa = %s",
+                    (id_pesquisa,),
+                ).fetchone()
+
+                if possui_analise:
+                    raise ReferenciaInvalida(
+                        "Não é possível remover uma pesquisa que já foi analisada."
+                    )
+
                 removida = self.repo.remover(id_pesquisa)
                 if not removida:
                     raise NaoEncontrado("Pesquisa", id_pesquisa)
+
         except errors.IntegrityError as e:
             raise traduzir(e) from e
 

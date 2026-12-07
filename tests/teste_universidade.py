@@ -33,12 +33,15 @@ def test_crud_universidade():
             )
 
             # UPDATE
+            nome_atualizado = f"Universidade Atualizada {uuid4().hex[:8]}"
+
             atualizada = service.atualizar(
                 id_universidade,
-                "Universidade Atualizada",
+                nome_atualizado,
                 "Novo endereço"
             )
-            assert atualizada["nome"] == "Universidade Atualizada"
+
+            assert atualizada["nome"] == nome_atualizado
 
             # DELETE
             removida = service.remover(id_universidade)
